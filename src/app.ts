@@ -16,10 +16,26 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 
+// Создаем массив разрешенных сайтов
+const allowedOrigins = [
+  'https://task-flow-frontend-dun.vercel.app', // Твой фронтенд на Vercel
+  'http://localhost:3000'                      // Локальный фронтенд для разработки
+];
+
 app.use(cors({
-    origin: process.env.FRONTEND_URL ? [process.env.FRONTEND_URL, 'http://localhost:3000'] : 'http://localhost:3000',
+    origin: function (origin, callback) {
+        // Разрешаем запросы без origin (например, от Postman или мобильных приложений)
+        if (!origin) return callback(null, true);
+        
+        if (allowedOrigins.indexOf(origin) !== -1) {
+            callback(null, true);
+        } else {
+            callback(new Error('Blocked by CORS'));
+        }
+    },
     credentials: true
 }));
+
 app.use(express.json());
 
 // 2. Подключаем эндпоинты (все они будут начинаться с /api/auth)
